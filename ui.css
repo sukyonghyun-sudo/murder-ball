@@ -1,7 +1,7 @@
 /* Bone, brass, dried blood. One face throughout, in three weights: said, stressed, carved. */
-@font-face{font-family:Night;src:url(fonts/text.woff2?v=b1d02ffb) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Night;src:url(fonts/bold.woff2?v=918118dc) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Night;src:url(fonts/title.woff2?v=76117145) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:Night;src:url(fonts/text.woff2?v=bbaf83c0) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Night;src:url(fonts/bold.woff2?v=f5dafc85) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Night;src:url(fonts/title.woff2?v=517c3bd7) format("woff2");font-weight:900;font-display:swap}
 :root{color-scheme:dark;--ink:#e6decf;--dim:#aca191;--brass:#c2a469;--line:rgba(194,164,105,.38);--red:#a3131c;--deep:#4a070d;--night:#08070a;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);font-size:calc(16px*var(--fs,1))}
 *{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#060507;color:var(--ink);font-family:Night,serif;line-height:1.6;touch-action:none;overscroll-behavior:none;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;text-size-adjust:100%}

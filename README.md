@@ -2,7 +2,9 @@
 
 고딕 대성당의 가면무도회에서 살인자를 찾는 1인칭 3D 추리 게임 (three.js, 빌드 없음).
 
-실행: 이 폴더에서 `python3 -m http.server` 후 `index.html` 열기.
+**실행 주소: https://sukyonghyun-sudo.github.io/murder-ball/**
+
+컴퓨터에서 직접 실행: 이 폴더에서 `python3 -m http.server`를 켜고 `http://localhost:8000` 열기.
 
 - `paint.js` 물리 기반 재질(`paintMat`). 사진 측량한 돌, 대리석, 나무 표면(`models/*.jpg`)과 피 얼룩, 살결을 다룹니다
 - `lens.js` 후처리. 구석 그늘, 바닥 반사, 빛 번짐, 초점 흐림, 촛불 안개, 색 보정, 렌즈의 피, 눈꺼풀

@@ -1,7 +1,7 @@
 /* Bone, brass, dried blood. One face throughout, in three weights: said, stressed, carved. */
-@font-face{font-family:Night;src:url(fonts/text.woff2?v=aae46877) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Night;src:url(fonts/bold.woff2?v=f1b27eb5) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Night;src:url(fonts/title.woff2?v=a5473051) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:Night;src:url(fonts/text.woff2?v=310b0173) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Night;src:url(fonts/bold.woff2?v=b5467ae5) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Night;src:url(fonts/title.woff2?v=aeca59ec) format("woff2");font-weight:900;font-display:swap}
 :root{color-scheme:dark;--ink:#e6decf;--dim:#aca191;--brass:#c2a469;--line:rgba(194,164,105,.38);--red:#a3131c;--deep:#4a070d;--night:#08070a;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);font-size:calc(16px*var(--fs,1))}
 *{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#060507;color:var(--ink);font-family:Night,serif;line-height:1.6;touch-action:none;overscroll-behavior:none;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -74,6 +74,7 @@ position:fixed;inset:0;display:grid;place-items:center;padding:var(--st) var(--s
 /* Talking: their face keeps the free part of the screen. */
 #talk{position:fixed;left:0;right:0;bottom:0;max-height:62%;display:flex;transition:opacity .3s,visibility .3s;background:linear-gradient(transparent,rgba(7,6,9,.9) 34px,#08070a 90px)}
 #talk .in{flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:34px calc(18px + var(--sr)) calc(16px + var(--sb)) calc(18px + var(--sl));max-width:640px;margin:0 auto}
+#who i{display:inline-block;vertical-align:.28em;margin-left:.55em;padding:.12em .6em .16em;border:1px solid currentColor;font:600 .875rem/1.2 Night,serif;color:var(--dim,#9a9184)}#who i.y{color:#e0525c}
 #who,#book header h2,#doc h2,#menu h2,#fin h2{font:900 1.875rem/1.15 Night,serif;color:var(--brass)}
 #see{font-size:.9375rem;line-height:1.5;color:var(--dim);margin:.2rem 0 .55rem}#line{font-size:1.125rem;line-height:1.6;margin-bottom:.85rem;text-wrap:pretty}
 #ops{display:grid;gap:7px}#ops button{text-align:left;font-weight:400;font-size:1.0625rem;line-height:1.35;padding:.62rem .95rem;background:#17131a;border-color:#3b3338;display:flex;justify-content:space-between;align-items:center;gap:10px;text-wrap:pretty}#ops .seen{color:var(--dim);background:#0e0c10}#ops .seen:after{content:"";flex:none;width:9px;height:5px;border:solid var(--brass);border-width:0 0 1.500px 1.500px;transform:rotate(-45deg) translateY(-1px)}#ops .k{background:linear-gradient(#7d0e16,#560810);border-color:#b77a4e;color:#fbf3e2;font-weight:700}#ops .q{background:none;border-color:transparent;color:var(--dim);justify-content:center}
@@ -154,3 +155,6 @@ details{background:#141015;border:1px solid #352c32;margin-bottom:7px}summary{li
 #hud.lit.cine #say{background:none;color:#1d181c;text-shadow:0 0 10px #fff,0 0 22px #fff}#hud.lit.cine #say:before{display:none}
 @media(max-width:360px){#foot button{padding-inline:.6rem;font-size:.9375rem;white-space:nowrap}}
 .snuff{display:block;width:100%;margin:1.1rem 0 .3rem;padding:.8rem 1rem;border:1px solid #4a3d33;background:#17110f;color:var(--ink,#e9dcc0);text-align:center}.snuff b{display:block;font:700 1.125rem/1.35 Night,serif;color:var(--brass)}.snuff span{display:block;margin-top:.2rem;font-size:.9375rem;color:var(--dim);text-wrap:balance}
+/* Choosing how the faces are painted. */
+.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-block:.75rem}.faces canvas{position:static;width:100%;height:auto;border:1px solid var(--line)}.seg.two{display:grid;grid-template-columns:1fr 1fr}
+@media(orientation:landscape){.faces{grid-template-columns:repeat(6,1fr)}.seg.two{grid-template-columns:repeat(4,1fr)}}

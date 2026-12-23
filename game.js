@@ -8,7 +8,7 @@ import { buildGuests } from './guests.js';
 import { loadPeople } from './people.js';
 import { BEAT, setJoints } from './motion.js';
 import { Prints } from './detail.js';
-import { FOLK, BELL, MOTIVES, ACTS, END, LAST, TASK, TWO, FRAMED, CAUGHT, nth, tag } from './story.js';
+import { FOLK, INSIDE, SIGNS, THINGS, SOULS, PAINTED, BELL, WHY, motive, ACTS, END, LAST, TASK, TWO, FRAMED, CAUGHT, nth, tag } from './story.js';
 import { opening, hunted, burning, framed, lastWaltz, ending, showLetter, readT } from './film.js';
 import * as UI from './ui.js';
 import { start as startHunt, update as hunt, mash, LEVEL } from './hunt.js';
@@ -51,19 +51,22 @@ fg.setAttribute('position', new T.BufferAttribute(fpos, 3)); fg.setAttribute('co
 let H, G, X, SET, shards = [], st, READY = false;
 const me = { lord: true, x: 0, z: 17.5, y: 0, yaw: 0, pitch: 0, sp: 0 };
 const nm = i => G[i].name;
+// Another night, another man, for another reason: never the same two times running.
+function another(L) { const [k, m] = UI.store.get('last') || []; let c, n = 0; do c = makeCase(L); while ((c.killer == k || c.motive == m) && ++n < 60); return c; }
 // `S0`: a night kept from before, or nothing for a new one.
 function reset(S0) {
-  st = { mode: 'title', got: 0, sus: 0, phase: 'dance', left: NIGHT[0], t: st?.t || 0, dt: 0, ts: 1, tr: 0, tv: 0, decay: 0, melt: 0, gone: 0, end: 0, dead: 0, wrong: 0, dark: 0, gore: 0, blood: 0, near: null, mark: {}, know: {}, hear: [], past: [], ev: [], ws: [], claims: {}, bodies: 0, mob: null, mad: 0, evt: null, evk: 0, nextE: 13, deck: [], flash: 0, fi: 0, creep: 0, fov: 0, nk: 0, docs: [], fire: 0, act: 0, wounds: 0, hunt: null, fight: null, shake: 0, black: 0, air: 1, lit: 1, time: 0, hold: false, sus0: 0 }; music.rate = 1; music.tense = 0; music.fire = 0;
+  st = { mode: 'title', got: 0, sus: 0, phase: 'dance', left: NIGHT[0], t: st?.t || 0, dt: 0, ts: 1, tr: 0, tv: 0, decay: 0, melt: 0, gone: 0, end: 0, dead: 0, wrong: 0, dark: 0, gore: 0, blood: 0, near: null, mark: {}, know: {}, hear: [], past: [], ev: [], ws: [], claims: {}, bodies: 0, mob: null, mad: 0, evt: null, evk: 0, nextE: 13, deck: [], flash: 0, fi: 0, creep: 0, fov: 0, nk: 0, docs: [], fire: 0, act: 0, wounds: 0, hunt: null, fight: null, shake: 0, black: 0, air: 1, lit: 1, time: 0, hold: false, sus0: 0, seen: [], sight: null }; music.rate = 1; music.tense = 0; music.fire = 0;
   Object.assign(me, { x: 0, y: 0, z: 18.2, yaw: 0, pitch: .02, sp: 0 }); G?.forEach(g => { if (g.mask) g.mask.fx.open.value = g.mask.fx.sw.value = g.mask.fx.grin.value = 0; g.up = 1; g.crouch = 0; g.aim = null; g.jolt = 0; g.r_ = 0; }); shards.forEach(s => { s.on = true; s.o.visible = true; }); UI.skulls(0); UI.refresh(); $('nb').classList.remove('new');
   $('hud').classList.remove('lit'); for (const k of ['fade', 'lid', 'dof', 'rush', 'fear', 'burn', 'gore']) P.u[k].value = 0; S.fog.color.set('#0b0c14'); if (SET) { SET.shut.o.visible = false; SET.fire.set(0); SET.lustre.reset(); SET.dawn.set(0); HD.bl.value = 0; } for (const i of ['talk', 'book', 'doc', 'say', 'big', 'card', 'fin']) $(i).classList.add('off'); prompt(''); $('eye').classList.remove('on'); $('dead').textContent = ''; if (!X) return;
-  X.reset(); PR.reset(); for (const g of G) g.wet = null; me.wet = null; X.fig.wet = null; G.you.o.visible = false; $('hud').classList.remove('cine'); music.level(); const L = G.filter(g => g.lord && !g.beast).map(g => ({ id: g.i, name: g.name, traits: g.id, dancing: g.dancing })), D = G.filter(g => !g.lord).map(g => ({ id: g.i, name: g.name }));
-  const first = D.pop(); const g0 = G[first.id]; if (g0.f0) g0.f = g0.f0; st.c = S0?.c ?? makeCase(L, D); st.c.P[first.id] ??= {}; st.killer = G[st.c.killer]; X.cloak(st.killer, st.c.P[st.c.killer].hand); X.killerId = st.killer.id; st.first = G[first.id]; for (const g of G) if (g.cup) { g.hand = st.c.P[g.i].hand; g.grab(); }
+  X.reset(); PR.reset(); for (const g of G) g.wet = null; me.wet = null; X.fig.wet = null; G.you.o.visible = false; $('hud').classList.remove('cine'); music.level(); const g0 = G.filter(g => !g.lord).pop(); if (g0.f0) g0.f = g0.f0; // the first to die
+  // `seat`: named on the card the first victim holds, so a suspect
+  st.c = S0?.c ?? another(G.filter(g => !g.beast && g != g0).map(g => ({ id: g.i, name: g.name, traits: g.id, dancing: g.dancing, lady: !g.lord }))); st.c.P[g0.i] ??= {}; for (const g of G) g.seat = st.c.table.includes(g.i); st.killer = G[st.c.killer]; X.cloak(st.killer, st.c.P[st.c.killer].hand); X.killerId = st.killer.id; st.first = g0; for (const g of G) if (g.cup) { g.hand = st.c.P[g.i].hand ?? 1; g.grab(); }
   if (S0) restore(S0);
 }
 // The night as it stood when the candles were last lit.
-const KEEP = ['got', 'left', 'dead', 'wrong', 'mark', 'know', 'hear', 'past', 'ev', 'ws', 'claims', 'bodies', 'docs', 'fire', 'act', 'wounds', 'time', 'recalled', 'spared', 'sus', 'asked', 'read', 'hw', 'taught', 'framed', 'tip'];
+const KEEP = ['got', 'left', 'dead', 'wrong', 'mark', 'know', 'hear', 'past', 'ev', 'ws', 'claims', 'bodies', 'docs', 'fire', 'act', 'wounds', 'time', 'recalled', 'spared', 'sus', 'asked', 'read', 'hw', 'taught', 'framed', 'tip', 'seen'];
 function save() { if (st.mode != 'play' || st.phase != 'dance' || st.hunt || st.fight || st.dead >= MAXD) return; const o = { v: 1, c: { ...st.c, name: undefined }, me: [me.x, me.z, me.yaw], on: shards.map(s => s.on), down: SET.lustre.down, B: G.filter(g => g.dead).map(g => [g.i, g.style, g.spot.x, g.spot.z, g.spot.r, g.seen ? 1 : 0, g.ev, g.spot.y0 ?? null]) }; for (const k of KEEP) o[k] = st[k]; UI.store.set('night', o); }
-const forget = () => UI.store.set('night', null), kept = () => { const o = UI.store.get('night'); return o?.v == 1 ? o : null; };
+const forget = () => UI.store.set('night', null), kept = () => { const o = UI.store.get('night'); if (o?.v != 1 || o.c.table) return o?.v == 1 ? o : null; const q = JSON.parse(JSON.stringify(o).replaceAll(' 연미복', ' 옷').replaceAll('맨머리', '짧은 머리').replaceAll('추는 자', '추는 사람').replaceAll('추지 않는 자', '추지 않는 사람')); q.c.table = G.filter(g => g.lord && !g.beast).map(g => g.i); return q; }; // a night kept from when all ten were gentlemen
 function restore(o) {
   for (const k of KEEP) if (o[k] !== undefined) st[k] = o[k]; st.left = Math.max(st.left, 45); [me.x, me.z, me.yaw] = o.me; o.on.forEach((v, i) => { shards[i].on = v; shards[i].o.visible = v; }); UI.skulls(st.got); tickWorld(0, 1);
   for (const [i, style, x, z, r, seen, ev] of o.B) { const g = G[i]; g.o.position.set(x, Math.max(-.72, ground(x, z)), z); g.o.rotation.set(0, r, 0); X.kill(g, style); g.seen = !!seen; g.ev = ev; if (g.cup) g.cup.visible = false; } for (let i = 0; i < 40; i++) X.update(.2); X.p.fill(-50); $('dead').textContent = `희생자 ${st.dead}명`; music.decay = Math.min(1, st.dead * .13); if (o.down || st.dead >= 3) SET.lustre.fell(C); st.act = Math.max(st.act, actNo()); UI.unread(st);
@@ -106,17 +109,17 @@ function move(dt) {
 }
 // Seconds of walking about between two murders; talk, the notebook and papers stop the clock. The first night is for learning the house, and its candle is not lit before the first body has been looked at.
 const NIGHT = [105, 90, 80, 68], MAXD = 8, DARK = 6.2; let FULL = NIGHT[0];
-const alive = () => G.filter(g => !g.dead && !g.beast), suspects = () => alive().filter(g => g.lord);
+const alive = () => G.filter(g => !g.dead && !g.beast), suspects = () => alive().filter(g => g.seat);
 const learn = (k, s) => { if (!st[k].includes(s)) st[k].push(s); };
 // A foot has come down: a heel click for whoever is close, and whatever the sole was carrying.
 function land(i, x, y, z, a, v) { const k = PR.step(this, i, x, y, z, a, !this.lord, G), d = Math.hypot(x - me.x, z - me.z); if (d > 10 || st.mode == 'title') return; const r = Math.atan2(x - me.x, z - me.z) - me.yaw - Math.PI; music.foot(k, (this.b ? .30 + .12 * Math.min(2, v) : .5) / (1 + d * d * .12), -Math.sin(r) * Math.min(1, d) * .8, !this.lord); }
 function die(g, style, fell) { X.kill(g, style, fell); if (g.cup) { const c = g.cup, p = g.o.position; if (c.visible && p.y > -.1 && !st.mob) { S.add(c); c.scale.setScalar(1); const cx = p.x + Math.cos(g.o.rotation.y) * .7, cz = p.z - Math.sin(g.o.rotation.y) * .7; c.position.set(cx, Math.max(0, ground(cx, cz), ground(cx, cz - .12), ground(cx - Math.sign(cx) * .12, cz)) + .045, cz); c.rotation.set(0, g.i, 1.5); music.foot('glass', .6, 0, 1); } else c.visible = false; } g.ev = st.c.evidence[st.dead] || null; st.dead++; $('dead').textContent = `희생자 ${st.dead}명`; const d = Math.hypot(g.o.position.x - me.x, g.o.position.z - me.z); if (d < 7) st.gore = Math.max(st.gore, 1 - d / 9); music.hit('kill', !g.lord); music.hit('gore'); for (const s of shards) if (s.g == g) s.y = 1.6; }
 function choose() { // someone near the player, sparing the key witnesses: the one who breaks the lie to the end, the other for a while
-  const keep = st.dead < 5 ? [st.c.breaker, st.c.mistress] : [st.c.breaker]; const c = alive().filter(g => g != st.killer && !keep.includes(g.i)); const d = g => Math.abs(Math.hypot(g.o.position.x - me.x, g.o.position.z - me.z) - 5) + Math.random() * 6 + (g.lord ? 2 : 0); return c.sort((a, b) => d(a) - d(b))[0];
+  const keep = st.dead < 5 ? [st.c.breaker, st.c.mistress] : [st.c.breaker]; const c = alive().filter(g => g != st.killer && !keep.includes(g.i)); const d = g => Math.abs(Math.hypot(g.o.position.x - me.x, g.o.position.z - me.z) - 5) + Math.random() * 6 + (g.seat ? 2 : 0); return c.sort((a, b) => d(a) - d(b))[0];
 }
 function murder() { const v = st.victim || choose(); if (v && !v.dead) die(v); st.victim = null; }
-function lose(kind) { closeAll(); st.phase = 'dance'; st.walk = null; st.hunt = null; st.fight = null; st.holding = false; st.black = 0; music.tense = 0; prompt(''); st.over = kind; if (kind != 'hunted') forget(); big({ hunted: '마흔여덟', mob: '저놈이다', late: '마지막 왈츠' }[kind], 2800); if (kind == 'late') roll(lastWaltz(C), () => finish('late', ...END.late, fate())); else slay(); }
-const fate = () => `살인자는 ${josa(st.killer.name, '이었습니다', '였습니다')}. ${MOTIVES[st.c.motive][0]} ${josa(nm(st.c.breaker), '과', '와')} 함께 있었다던 말이 거짓이었습니다.`;
+function lose(kind) { closeAll(); st.phase = 'dance'; st.walk = null; st.hunt = null; st.fight = null; st.holding = false; st.black = 0; music.tense = 0; prompt(''); st.over = kind; if (kind != 'hunted') forget(); big({ hunted: '마흔여덟', mob: '저 사람이다', late: '마지막 왈츠' }[kind], 2800); if (kind == 'late') roll(lastWaltz(C), () => finish('late', ...END.late, fate())); else slay(); }
+const why = () => motive(st.c.motive, !st.killer.lord), fate = () => `살인자는 ${josa(st.killer.name, '이었습니다', '였습니다')}. ${why()[0]} ${josa(nm(st.c.breaker), '과', '와')} 함께 있었다던 말이 거짓이었습니다.`;
 
 // Cut scenes run on their own clock; the game goes on from `then` when they are over.
 function roll(film, then) { closeAll(); st.near = null; st.evt = null; st.film = film; st.then = then; st.mode = 'film'; liftAll(); $('hud').classList.add('cine'); prompt('건너뛰기'); }
@@ -134,18 +137,20 @@ const prompt = UI.prompt; function menu(line, ops) { $('line').textContent = lin
 function hint(k, t) { if ((st.tip ??= {})[k]) return; st.tip[k] = 1; st.hint = t; }
 function talk(g) {
   document.exitPointerLock?.(); st.talk = g; mv.x = mv.y = 0; prompt(''); $('say').classList.add('off'); $('who').textContent = g.name; const q = st.c.P[g.i];
-  if (g.lord) { st.know[g.i] = 1; $('see').textContent = `${folk(g).role}. ${g.cup ? HAND[q.hand] + '으로 잔을 든다' : HAND[q.hand] + '을 먼저 내민다'}. 장갑에서 ${SCENT[q.scent]} 냄새가 난다.`; } else $('see').textContent = `${folk(g).role}. ${folk(g).see}` + ['', ' 숨이 가쁘다.', ' 더는 울지 않는다.'][actNo()];
+  $('who').append(Object.assign(document.createElement('i'), { textContent: g.seat ? '용의자' : '증인', className: g.seat ? 'y' : '' }));
+  if (g.seat) { st.know[g.i] = 1; $('see').textContent = `${folk(g).role}. ${g.cup ? HAND[q.hand] + '으로 잔을 든다' : HAND[q.hand] + '을 먼저 내민다'}. 장갑에서 ${SCENT[q.scent]} 냄새가 난다.`; } else $('see').textContent = `${folk(g).role}. ${folk(g).see}` + ['', ' 숨이 가쁘다.', ' 더는 울지 않는다.'][actNo()];
   $('talk').classList.remove('off'); ask(g, `“${folk(g).hi[actNo()]}”`);
 }
 function ask(g, line) {
-  const q = st.c.P[g.i], A = (st.asked ??= {})[g.i] ??= {}, was = k => A[k] ? 2 : 0, ops = [[`${josa(st.first.name, '이', '가')} 죽을 때 어디 있었습니까?`, () => {
-    A.a = 1;    if (!g.lord) { learn('hear', `${g.name}: ${q.note}`); return ask(g, `“${q.say}”`); }
-    st.claims[g.i] = 1; hint('word', '함께 있었다는 말은 상대에게도 물어보아야 한다. 두 사람의 말이 어긋나면 한쪽이 거짓말하는 것이다.'); ask(g, q.claim == null ? '“혼자 있었소. 기둥 옆에. 증인은 없지만 거짓말도 아니오.”' : `“${josa(nm(q.claim), '과', '와')} 함께 있었소. 한순간도 떨어지지 않았지.”`);
+  const q = st.c.P[g.i], his = (a, b) => g.lord ? a : b, A = (st.asked ??= {})[g.i] ??= {}, was = k => A[k] ? 2 : 0, ops = [[g.seat ? '불이 꺼졌을 때 누구와 있었습니까?' : '불이 꺼졌을 때 무엇을 보았습니까?', () => {
+    A.a = 1; if (!g.seat) { learn('hear', `${g.name}: ${q.note}`); return ask(g, `“${q.say}”`); }
+    st.claims[g.i] = 1; hint('word', q.claim == null ? '혼자 있었다는 말이 맞는지는 좌석표에 없는 증인들에게 물어본다. 증인은 거짓말하지 않는다.' : `이 말이 사실인지 ${nm(q.claim)}에게도 물어본다. 두 사람의 말이 어긋나면 한쪽이 거짓말하는 것이다.`); ask(g, q.claim == null ? his('“혼자 있었소. 기둥 옆에. 증인은 없지만 거짓말도 아니오.”', '“혼자 있었어요. 기둥 옆에요. 증인은 없지만 거짓말은 아니에요.”') : `“${josa(nm(q.claim), '과', '와')} 함께 ${his('있었소. 한순간도 떨어지지 않았지', '있었어요. 한순간도 떨어지지 않았어요')}.”`);
   }, was('a')], ['다른 손님에 대해 아는 것이 있습니까?', () => { A.b = 1; learn('hear', `${g.name}의 말. ${q.gossip.note}`); ask(g, `“${q.gossip.say}”`); }, was('b')]];
   ops.push(['스무 해 전 그 밤에 무엇을 했습니까?', () => { A.c = 1; learn('past', `${g.name}: ${folk(g).fire.match(/^.{12,}?[.?!](?= |$)/)?.[0] ?? folk(g).fire}`); ask(g, `“${folk(g).fire}”`); }, was('c')]);
-  for (const i in st.claims) if (g.lord && st.c.P[i].claim == g.i) ops.unshift([`${josa(nm(i), '은', '는')} 당신과 있었다던데요.`, () => { A['d' + i] = 1; const ok = q.claim == i; learn('hear', ok ? `${g.name}: ${josa(nm(i), '과', '와')} 함께 있었다고 확인` : `${g.name}: ${josa(nm(i), '을', '를')} 본 적 없다고 부인`); if (q.claim != null) st.claims[g.i] = 1; ask(g, ok ? '“그렇소. 내 바로 곁에 있었소.”' : `“${josa(nm(i), '이', '가')}? 금시초문이오. 그 시간에 나는 ${q.claim == null ? '혼자였소' : josa(nm(q.claim), '과', '와') + ' 있었소'}.”`); }, was('d' + i)]);
+  if (st.recalled) ops.unshift(['그날 밤 그 문 안에 제가 있었습니다.', () => { A.e = 1; ask(g, `“${INSIDE[g.name]}”`); }, was('e')]);
+  for (const i in st.claims) if (g.seat && st.c.P[i].claim == g.i) ops.unshift([`${josa(nm(i), '은', '는')} 당신과 있었다던데요.`, () => { A['d' + i] = 1; const ok = q.claim == i; learn('hear', ok ? `${g.name}: ${josa(nm(i), '과', '와')} 함께 있었다고 확인` : `${g.name}: ${josa(nm(i), '을', '를')} 본 적 없다고 부인`); if (q.claim != null) st.claims[g.i] = 1; ask(g, ok ? his('“그렇소. 내 바로 곁에 있었소.”', '“네. 제 바로 곁에 있었어요.”') : `“${josa(nm(i), '이', '가')}? ${his('금시초문이오. 그 시간에 나는', '처음 듣는 말이에요. 그 시간에 저는')} ${q.claim == null ? his('혼자였소', '혼자였어요') : josa(nm(q.claim), '과', '와') + his(' 있었소', ' 있었어요')}.”`); }, was('d' + i)]);
   ops.sort((a, b) => (a[2] == 2) - (b[2] == 2)); // what has not been asked stays on top, a contradiction to throw at him first of all
-  if (g.lord) ops.push(['당신이 살인자다', () => accuse(g), 4]); ops.push(['물러난다', closeAll, 3]); menu(line, ops); UI.unread(st);
+  if (g.seat) ops.push(['당신이 살인자다', () => accuse(g), 4]); ops.push(['물러난다', closeAll, 3]); menu(line, ops); UI.unread(st);
 }
 function accuse(g) {
   // Everything known about him, laid out: what he said, who says otherwise, and what the dead tore from the killer.
@@ -173,7 +178,7 @@ function stand(p) {
   const room = (x, z) => { const y = ground(x, z); for (let i = 0; i < 8; i++) if (Math.abs(ground(x + 1.5 * Math.sin(i * TAU / 8), z + 1.5 * Math.cos(i * TAU / 8)) - y) > .06) return 0; let q = Math.min(HX - 2 - Math.abs(x), HZ - 2.4 - z); for (const [a, b, w] of columns) q = Math.min(q, Math.hypot(x - a, z - b) - w); for (const [a, b, w, h] of tables) q = Math.min(q, Math.max(Math.abs(x - a) - w, Math.abs(z - b) - h)); for (const o of G) if (o.dead) q = Math.min(q, Math.hypot(x - o.o.position.x, z - o.o.position.z) - .2); return Math.abs(y) > .05 ? 0 : q; };
   if (room(p.x, p.z) >= 1.5) return p; let best = p, bd = 99; for (let x = -9; x <= 9; x += .5) for (let z = -13; z <= 17; z += .5) { const d = Math.hypot(x - p.x, z - p.z); if (d < bd && room(x, z) >= 1.7) { bd = d; best = { x, z }; } } return best;
 }
-function execute(g, right) { const p = g.o.position, q = stand(p), m = ring(g, right, q, EX); m.from = p.clone(); m.r = m.ca + rr(-.4, .4); st.mode = 'mob'; big(right ? '저놈을 죽여라' : '죽여라', 2600); }
+function execute(g, right) { const p = g.o.position, q = stand(p), m = ring(g, right, q, EX); m.from = p.clone(); m.r = m.ca + rr(-.4, .4); st.mode = 'mob'; big(!right ? '죽여라' : g.lord ? '저놈을 죽여라' : '저 여자를 죽여라', 2600); }
 const cp = new T.Vector3(), cq = new T.Quaternion(), cm = new T.Matrix4(), up = new T.Vector3(0, 1, 0);
 function mobRules(dt) {
   const m = st.mob, t = m.t += dt, g = m.g; if (t > 2.2 && t < EX.stop && !m.btn) { m.btn = 1; prompt('건너뛰기'); }
@@ -182,7 +187,7 @@ function mobRules(dt) {
   if (m.right) unmask(dt);
   if (t > EX.fall && !g.dead) { if (m.right) X.kill(g, 'stab', 1); else { die(g, 'stab', 1); } if (m.right) music.hit('kill'); g.fx.pool.scale.setScalar(.6); }
   if (t > EX.stab - 1.4 && !m.word) { m.word = 1; if (!m.right) say(`“${folk(g).last}”`, 5200); }
-  if (t > EX.stop && !m.quiet) { m.quiet = 1; music.on = false; music.rate = 1; prompt(''); if (m.right) lines(['그가 피거품 사이로 말했다.', ...split(MOTIVES[st.c.motive][1])], .3); else say(`${josa(g.name, '은', '는')} 살인자가 아니었다.`, 5200); }
+  if (t > EX.stop && !m.quiet) { m.quiet = 1; music.on = false; music.rate = 1; prompt(''); if (m.right) lines([`${josa(g.name, '이', '가')} 피거품 사이로 말했다.`, ...split(why()[1])], .3); else say(`${josa(g.name, '은', '는')} 살인자가 아니었다.`, 5200); }
   if (m.right && t > EX.stare && !st.cap) { st.mode = 'end'; st.end = 2; }
   if (!m.right && t > EX.back) { m.L.forEach(o => { o.g.arms(false); o.g.up = 1; o.g.crouch = 0; o.g.aim = null; }); st.mob = null; $('hud').classList.remove('cine'); if (st.wrong > 2) return lose('mob'); st.mode = 'play'; st.left = Math.max(st.left, 35); music.on = true; big('무고한 자였다', 2600); say(st.dead >= MAXD - 1 ? '무고한 피가 너무 많이 흘렀다. 다음에 음악이 멈추면 끝이다.' : '살인자는 아직 저들 사이에 있다. 세 번 틀리면 칼은 당신에게 향한다.', 7000); }
 }
@@ -242,7 +247,7 @@ function slainRules(dt) {
   if (t > E.cut) y.fx.stump.visible = false;
   if (t > E.stop && !m.quiet) { m.quiet = 1; music.on = false; prompt(''); }
   if (t > E.end - 2.4) st.melt = Math.min(1, st.melt + dt * .42);
-  if (t > E.end) { h.visible = false; X.task = null; const [a, b] = END[st.over || 'hunted']; finish(st.over || 'hunted', a, `${b}${st.spared && st.over == 'hunted' ? ' 그는 한 번 당신을 놓아주었습니다. 두 번은 아니었습니다.' : ''}`, st.over == 'hunted' && kept() ? '살인자의 이름은 아직 밝히지 않겠습니다. 마지막으로 촛불이 켜졌을 때로 돌아가 다시 찾을 수 있습니다.' : fate()); }
+  if (t > E.end) { h.visible = false; X.task = null; const [a, b] = END[st.over || 'hunted']; finish(st.over || 'hunted', a, `${b}${st.spared && st.over == 'hunted' ? ' 살인자는 한 번 당신을 놓아주었습니다. 두 번은 아니었습니다.' : ''}`, st.over == 'hunted' && kept() ? '살인자의 이름은 아직 밝히지 않겠습니다. 마지막으로 촛불이 켜졌을 때로 돌아가 다시 찾을 수 있습니다.' : fate()); }
 }
 let PR; const e2 = new T.Euler(), q3 = new T.Quaternion(), la = (px, py, pz, x, y, z, out) => { cm.lookAt(v.set(px, py, pz), v2.set(x, y, z), up); return out.setFromRotationMatrix(cm); };
 function slainCam(dt) {
@@ -262,14 +267,27 @@ function mobCam(dt) {
   cam.position.lerp(cp, b); cam.quaternion.slerp(cq, b);
 }
 function examine(g) {
-  g.seen = true; st.bodies++; const e = g.ev, [t, d] = folk(g).doc; if (e) learn('ev', e[1]); hint('body', '시신은 살인자의 모습을 하나씩 알려 준다. 수첩을 펴면 그 특징에 맞는 신사가 표시된다.'); music.hit('gore'); if (!st.docs.some(q => q[0] == t)) st.docs.push([t, d]);
-  paper(t, `${d}\n${tag(Math.min(7, st.bodies - 1))}`, `${g.name}. ${STYLE[g.style]}. ${e ? e[0] : '시신에 새로운 흔적은 없다.'}`);
+  g.seen = true; st.bodies++; const e = g.ev, [t, d] = folk(g).doc; if (e) learn('ev', e[1]); hint('body', '시신은 살인자의 모습을 하나씩 알려 준다. 수첩을 펴면 그 특징에 맞는 용의자가 표시된다.'); music.hit('gore'); if (!st.docs.some(q => q[0] == t)) st.docs.push([t, d + (g == st.first ? `\n식탁에 앉은 사람. ${G.filter(q => q.seat).map(q => q.name).join(', ')}.` : '')]);
+  // Beside the trace of the man there is the trace of his reason: the same small rite on every body.
+  const mark = SIGNS[st.c.motive][st.bodies - 2]; paper(t, `${st.docs.find(q => q[0] == t)[1]}\n${tag(Math.min(7, st.bodies - 1))}`, `${g.name}. ${STYLE[g.style]}. ${e ? e[0] : '시신에 새로운 흔적은 없다.'}${mark ? ' ' + mark : ''}${st.bodies == 3 ? ' ' + WHY[st.c.motive] : ''}`);
+}
+// Things that can be looked at: the nearest one still unseen that lies ahead. Boxes are measured to their nearest edge. [name, x, z, half width, half depth, reach, how squarely it must be faced]
+const SIGHT = [['door', 0, HZ, 1.6, 0, 1.7, .75], ['king', 0, -HZ + 2.6, 0, 0, 3.5, .85], ['pool', 0, 3.4, 0, 0, 5.3, .94], ...[-1, 1].flatMap(s => [['feast', s * 5.4, 14.6, 1.1, 2.7, 1.0, .75], ['wall', s * HX, 0, 0, HZ - 3, 1.75, .85], ...[0, 1, 2, 3].map(i => ['soul' + (i + (s > 0 ? 4 : 0)), s * 10.6, -10.5 + 7 * i, .9, 1.0, 1.35, .8])])];
+function sight(fx, fz) {
+  let b = null, bd = 9; for (const [k, a, c, w, h, R, f] of [...SIGHT, ...G.filter(g => g.beast).map((g, i) => ['gate' + i, g.o.position.x, g.o.position.z, 0, 0, 2.3, .7])]) {
+    if (st.seen.includes(k)) continue; const x = T.MathUtils.clamp(me.x, a - w, a + w) - me.x, z = T.MathUtils.clamp(me.z, c - h, c + h) - me.z, d = Math.hypot(x, z), q = (x * fx + z * fz) / (d || 1); if (d > R || q < f) continue; const e = d / R - (k == st.sight ? .2 : 0); if (e < bd) { bd = e; b = k; }
+  } return b;
+}
+const called = k => k.startsWith('soul') ? [SOULS[+k[4]][0] + '의 초상화', `${SOULS[+k[4]][0]}, ${SOULS[+k[4]][1]}\n${PAINTED[0]}`] : THINGS[k];
+function look(k) {
+  st.sight = null; st.seen.push(k); const [t, d] = called(k), n = st.seen.filter(q => q.startsWith('soul')).length; if (k.startsWith('gate')) st.after = () => { for (const q of [.25, .85, 1.45]) music.thud(music.ac.currentTime + q, .5, 260); };
+  paper(t, d, k.startsWith('soul') ? PAINTED[n == 8 ? 2 : 1] : '');
 }
 // A paper held up to the lantern. The world waits.
 function paper(t, d, foot = '') { document.exitPointerLock?.(); mv.x = mv.y = 0; for (const k in K) K[k] = 0; st.doc = 1; $('dt').textContent = t; $('dd').textContent = ''; for (const l of d.split('\n')) { const p = document.createElement('p'), m = /^(하나|둘|셋|넷)\. (.+)$/.exec(l); if (m) { const b = document.createElement('b'); b.textContent = m[1]; p.append(b, m[2]); p.className = 'i'; } else p.textContent = l; $('dd').append(p); } $('df').textContent = foot; document.documentElement.classList.add('talking'); $('doc').classList.remove('off'); $('doc').firstElementChild.scrollTop = 0; prompt(''); $('say').classList.add('off'); music.hit('paper'); }
 $('dx').onclick = () => { st.doc = 0; document.documentElement.classList.remove('talking'); $('doc').classList.add('off'); UI.unread(st); save(); if (st.after) { const f = st.after; st.after = null; return f(); } if (!st.recalled && st.docs.length > 2 && st.mode == 'play' && st.phase == 'dance' && st.left > 2) return recall(); if (st.docs.length > 3 && st.mode == 'play' && !st.past.includes(TWO)) { st.past.push(TWO); say(TWO, 9000); save(); } };
 function recall() { st.recalled = 1; closeAll(); st.mode = 'recall'; st.evt = null; st.near = null; SET.recall = new Recall(C); $('hud').classList.add('cine'); prompt('건너뛰기'); }
-function act() { if (st.fight) return mash(C); if (st.doc) return $('dx').onclick(); if (st.film) return st.film.skip(); if (st.mode == 'recall') return SET.recall.skip(); if (st.mode == 'slain') { if (st.mob.btn) st.mob.t = Math.max(st.mob.t, SL.end - 1.6); return; } if (st.mode == 'mob' && st.mob.btn && st.mob.t < EX.stop) { st.mob.t = Math.max(st.mob.t, EX.stop - .3); return; } const n = st.near; if (st.mode != 'play' || !n || st.phase == 'freeze' || st.talk || st.book) return; n.dead ? examine(n) : talk(n); }
+function act() { if (st.fight) return mash(C); if (st.doc) return $('dx').onclick(); if (st.film) return st.film.skip(); if (st.mode == 'recall') return SET.recall.skip(); if (st.mode == 'slain') { if (st.mob.btn) st.mob.t = Math.max(st.mob.t, SL.end - 1.6); return; } if (st.mode == 'mob' && st.mob.btn && st.mob.t < EX.stop) { st.mob.t = Math.max(st.mob.t, EX.stop - .3); return; } const n = st.near; if (st.mode != 'play' || !n && !st.sight || st.phase == 'freeze' || st.talk || st.book) return; !n ? look(st.sight) : n.dead ? examine(n) : talk(n); }
 // Whoever has nothing left to ask need not wait for the music.
 const snuff = () => { closeAll(); if (st.phase == 'dance') { st.left = Math.min(st.left, .6); say('촛불을 불어 껐다. 음악도 오래가지 않을 것이다.', 2500); } };
 function book() { if (st.mode != 'play' || st.phase == 'freeze' || st.talk || st.doc) return; if (st.book) return closeAll(); st.book = true; liftAll(); prompt(''); document.exitPointerLock?.(); music.hit('paper'); UI.book(st, G); }
@@ -279,7 +297,7 @@ function rules(dt) {
   // Whoever is looked at comes before whoever is merely close; nobody behind the back is offered. The one already offered keeps a small lead, so two people side by side do not flicker.
   const near = [...alive().map(g => [g, 2.15]), ...G.filter(g => g.dead && !g.seen && g.dt > 2).map(g => [g, 3])], fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw); let n = null, nd = 9;
   for (const [g, R] of near) { const q = (g.dead ? g.fx.pool : g.o).position, x = q.x - me.x, z = q.z - me.z, d = Math.hypot(x, z), c = (x * fx + z * fz) / (d || 1); if (d > R || c < .1 && d > (g.dead ? 1.3 : .6)) continue; const k = d - 1.3 * c - (g.dead ? 1.5 : 0) - (g == st.near ? .2 : 0); if (k < nd) { nd = k; n = g; } }
-  st.near = n; if (st.phase == 'dance') n ? prompt(n.dead ? '시신을 살핀다' : '말을 건다', n.name, touch ? '' : 'E') : prompt(''); else if (st.phase == 'warn') prompt('');
+  st.near = n; st.sight = n || !st.bodies || st.phase != 'dance' ? null : sight(fx, fz); if (st.phase == 'dance') n ? prompt(n.dead ? '시신을 살핀다' : '말을 건다', n.name, touch ? '' : 'E') : st.sight ? prompt('살펴본다', called(st.sight)[0], touch ? '' : 'E') : prompt(''); else if (st.phase == 'warn') prompt('');
   if (!st.hunt && !(st.dead == 1 && !st.bodies && st.phase == 'dance' && st.time < 60)) st.left -= dt; const T0 = DARK - st.left; st.time += dt; if (touch && !st.taught) { st.trod = (st.trod || 0) + me.sp * dt; st.spun = (st.spun || 0) + Math.min(.2, Math.abs(me.yaw - (st.yaw0 ?? me.yaw))); st.yaw0 = me.yaw; if (st.trod > 4 && st.spun > .8) st.taught = 1; } if (!st.taught && st.time > 12.5 && st.phase == 'dance') { st.taught = 1; say(touch ? `화면 ${OPT.left ? '오른쪽' : '왼쪽'}을 끌면 걷고, ${OPT.left ? '왼쪽' : '오른쪽'}을 끌면 둘러본다.` : 'WASD로 걷고 마우스로 둘러본다. 수첩은 Q.', 6000); }
   if (st.phase == 'dance' && st.left <= 0) { save(); st.phase = 'warn'; st.left = 1.6; music.hit('warn'); big('음악이 멈춘다', 1500); }
   else if (st.phase == 'warn' && st.left <= 0) { st.phase = 'freeze'; st.left = DARK; st.done = false; st.hunted = false; st.victim = choose(); music.on = false; music.hit('stop'); big('움직이지 마', 1500); }
@@ -324,7 +342,7 @@ function blame() {
 function reckon() {
   if (st.docs.length < 4) return part('half');
   st.mode = 'choose'; forget(); $('who').textContent = st.killer.name; $('see').textContent = folk(st.killer).role; $('talk').classList.remove('off');
-  menu(`${MOTIVES[st.c.motive][0]} ${MOTIVES[st.c.motive][2]}`, [['등불을 들고 문 앞으로 간다', brink, 1]]);
+  menu(`${why()[0]} ${why()[2]}`, [['등불을 들고 문 앞으로 간다', brink, 1]]);
 }
 // The last choice is made in front of the nailed door, with everybody who is left standing along the way to it.
 function brink() {
@@ -338,7 +356,7 @@ function atDoor(dt) {
 }
 const disarm = () => { for (const o of st.mob?.L || []) { o.g.arms(false); o.g.up = 1; o.g.crouch = 0; o.g.aim = null; } st.mob = null; };
 function part(k) { document.documentElement.classList.remove('talking'); $('talk').classList.add('off'); $('say').classList.add('off'); st.how = k; if (k != 'ash') SET.lustre.L.o.visible = false; else G.forEach(g => { if (g.beast) g.o.visible = false; }); st.noHand = 1; disarm(); st.tolls = 0; st.kn = null; st.brink = st.brink ? -1 : 0; if (st.fallen) S.remove(st.fallen); st.cap = null;
-  roll(ending(C, k), () => { const [a, b] = END[k]; P.u.fade.value = k == 'ash' ? 1 : .55; finish(k, a, b, `살인자는 ${josa(st.killer.name, '이었습니다', '였습니다')}. ${MOTIVES[st.c.motive][0]} ${josa(nm(st.c.breaker), '이', '가')} 그의 알리바이를 무너뜨렸고, ${josa(nm(st.c.lover), '은', '는')} 사랑 때문에 거짓말했습니다.`, true); });
+  roll(ending(C, k), () => { const [a, b] = END[k]; P.u.fade.value = k == 'ash' ? 1 : .55; finish(k, a, b, `살인자는 ${josa(st.killer.name, '이었습니다', '였습니다')}. ${why()[0]} ${josa(nm(st.c.breaker), '이', '가')} 거짓 알리바이를 무너뜨렸고, ${josa(nm(st.c.lover), '은', '는')} 사랑 때문에 거짓말했습니다.`, true); });
 }
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches; // softer warping and lightning
 const FL = [1.35, 3.15, 4.75], fwd = new T.Vector3(), bx = new T.Vector3(), by = new T.Vector3(), bz = new T.Vector3(), w1 = new T.Vector3(), w2 = new T.Vector3(), bm4 = new T.Matrix4(), nq = new T.Quaternion();
@@ -350,7 +368,7 @@ function director(dt) {
   // Lightning in the dark, and a step closer each time.
   st.flash *= Math.exp(-dt * 7); if (!fz) { st.fi = st.phase == 'freeze' ? st.fi : 0; st.creep = 0; } else if (st.fi < FL.length && T0 > FL[st.fi] && !st.hunted) { st.fi++; st.flash = 1; st.creep = st.dead >= 2 && !st.done || st.dead >= 3 ? 0 : [.3, .52, .7][st.fi - 1]; music.hit('thunder'); if (st.fi == 3 && st.dead > 2) music.hit('shriek'); } if (fz && T0 > 5.5) st.creep = 0;
   const slain = st.mode == 'slain' || st.mode == 'mob', warn = st.phase == 'warn'; st.mad = near(st.mad, st.mode == 'title' ? .04 : .02 + .10 * Math.min(1, st.dead / 7) + (st.evt ? .06 * st.evk : 0) + (warn ? .14 : 0) + (slain ? .10 : 0), dt * 1.2); if (CALM) { st.mad = Math.min(st.mad, .12); st.flash *= .5; }
-  { const L = 1.0 + 5 * st.flash - .35 * st.dark; H.glass.forEach((m, i) => m.emissiveIntensity = L * (.92 + .08 * Math.sin(st.t * .7 + i))); S.beam.uniforms.k.value = 1 + 5 * st.flash; }
+  { const L = 1.0 + 5 * st.flash - .35 * st.dark; H.glass.forEach((m, i) => m.emissiveIntensity = L * (.92 + .08 * Math.sin(st.t * .7 + i))); S.beam.uniforms.k.value = 1 + 5 * st.flash; X.fig.rim.value.setRGB(.17, .23, .36).multiplyScalar(1 + 4 * st.flash); }
   // Lens
   const run = Math.min(1, (me.sp || 0) / 4.6), base = st.film?.fov ? st.film.fov : st.mode == 'title' ? cam.aspect < 1 ? 52 : 36 : st.mode == 'mob' || st.mode == 'end' ? cam.aspect < 1 ? 76 : 50 : cam.aspect < 1 ? 82 : 62, tk = st.talk && st.talk.head.getWorldPosition(w1).distanceTo(cam.position), fv = tk ? T.MathUtils.clamp(2 * Math.atan((cam.aspect < 1 ? .64 : .37) / tk) * 57.3, 14, cam.aspect < 1 ? 68 : 50) : base + (warn ? 16 : fz ? -7 : 0) + (st.fight ? -16 : st.hunt?.mode == 'chase' ? 13 : 0) + 7 * run * (st.mode == 'play' ? 1 : 0) + 10 * (st.gore || 0) * (slain ? 1 : 0) + 6 * st.flash; st.fov = st.fov ? near(st.fov, fv, dt * (warn ? 1.6 : 4)) : fv; if (Math.abs(cam.fov - st.fov) > .02) { cam.fov = st.fov; cam.updateProjectionMatrix(); }
   if (st.mode == 'play') { me.lean = near(me.lean || 0, -((me.vx || 0) * Math.cos(me.yaw) - (me.vz || 0) * Math.sin(me.yaw)) * .022, dt * 6); cam.rotation.z += me.lean + st.mad * .05 * Math.sin(st.t * .43) + (warn ? .05 * Math.sin(st.t * 3) : 0); }
@@ -477,7 +495,7 @@ function mood(dt) {
 }
 const C = { snuff, S, pts, st: () => st, me, G: () => G, K, music, cam, P, say, big, learn, lose, ground, die, get X() { return X; }, get HD() { return HD; }, get SET() { return SET; }, get touch() { return touch; }, book, closeAll, canPause: () => /play|film|recall|mob/.test(st.mode) && !st.talk && !st.book && !st.doc, release() { liftAll(); for (const k in K) K[k] = 0; st.hold = false; document.exitPointerLock?.(); }, title, quality() { const w = OPT.q == 1 ? 1 : OPT.q == 2 ? .48 : null; if (w && w != q) { q = w; size(); } }, sparks: (x, y, z, n) => X.burst(x, y, z, n, 3, 1) };
 function begin(S0) {
-  reset(S0); G.forEach(g => { if (g.half) g.half.visible = true; }); pts[0].color.copy(amber); if (!S0) tickWorld(0, 1); st.noHand = 0; X.shadow.visible = false; pts[0].position.set(0, 6.6, 13.8); pts[0].i0 = 60; music.start(); if (!S0) music.decay = 0; music.on = true; $('top').classList.add('off'); $('hud').classList.remove('off'); $('big').classList.add('off'); $('bar').firstChild.style.width = 0; document.activeElement?.blur(); shell();
+  reset(S0); G.forEach(g => { if (g.half) g.half.visible = true; }); pts[0].color.copy(amber); if (!S0) tickWorld(0, 1); st.noHand = 0; X.shadow.visible = false; pts[0].position.set(0, 6.6, 13.8); pts[0].i0 = 60; music.start(); if (!S0) { music.decay = 0; UI.store.set('last', [st.c.killer, st.c.motive]); } music.on = true; $('top').classList.add('off'); $('hud').classList.remove('off'); $('big').classList.add('off'); $('bar').firstChild.style.width = 0; document.activeElement?.blur(); shell();
   if (S0) { st.mode = 'play'; FULL = NIGHT[1 + actNo()]; P.u.lid.value = 1; st.open = 1; music.hit('match'); const a = [...ACTS].reverse().find(a => a.at <= st.dead); big(`${a.name} ${a.sub}`, 2600); return; }
   $('hud').classList.add('cine'); showLetter(); roll(opening(C), () => { me.pitch = -.18; say('', 1); const go = () => card(ACTS[0].name, ACTS[0].sub, ACTS[0].say); if (st0) return go(); paper(...TASK); st.after = go; }); if (st0) { st.film.skip(); st.film.k = 99; }
 }

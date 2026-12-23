@@ -1,7 +1,7 @@
 /* Bone, brass, dried blood. One face throughout, in three weights: said, stressed, carved. */
-@font-face{font-family:Night;src:url(fonts/text.woff2?v=482c6981) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Night;src:url(fonts/bold.woff2?v=3b795fad) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Night;src:url(fonts/title.woff2?v=31d108a7) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:Night;src:url(fonts/text.woff2?v=1a4be1b1) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Night;src:url(fonts/bold.woff2?v=9ebf0c7c) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Night;src:url(fonts/title.woff2?v=72859fe1) format("woff2");font-weight:900;font-display:swap}
 :root{color-scheme:dark;--ink:#e6decf;--dim:#aca191;--brass:#c2a469;--line:rgba(194,164,105,.38);--red:#a3131c;--deep:#4a070d;--night:#08070a;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);font-size:calc(16px*var(--fs,1))}
 *{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#060507;color:var(--ink);font-family:Night,serif;line-height:1.6;touch-action:none;overscroll-behavior:none;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -130,3 +130,9 @@ details{background:#141015;border:1px solid #352c32;margin-bottom:7px}summary{li
 
 #say span{display:inline-block}
 @media(min-aspect-ratio:1/1) and (max-height:460px){#doc{gap:10px;padding-top:calc(var(--st) + 10px);padding-bottom:calc(var(--sb) + 10px)}#doc article{padding:16px 34px 14px}#doc h2{font-size:1.375rem;margin-bottom:.35rem}#dd{line-height:1.6}#dd p{margin-top:.3rem}#df{margin-top:.6rem;padding-top:.5rem}}
+.proof{display:grid;gap:.35rem;margin-bottom:.35rem;padding:.6rem .1rem;border-block:1px solid #3b3338;font-size:1rem;line-height:1.45}.proof p{display:grid;grid-template-columns:5.2em 1fr;gap:.5em}.proof b{color:var(--dim);font-weight:400}.proof .y span{color:#f3d490}.proof .n span{color:#a3968d}
+#nm.pl{bottom:auto;top:calc(9vh + var(--st));padding:18px 18px 40px;background:linear-gradient(rgba(5,4,6,.72),transparent)}#nm.pl b{font-size:clamp(1.25rem,min(5.500vw,7vh),1.875rem)}#nm.pl span{margin-top:.2rem;font-size:1rem;color:#e6d3a8;text-shadow:0 1px 6px #000,0 0 2px #000}
+#mark{position:absolute;inset:0;display:grid;place-items:center;visibility:hidden;opacity:0}#mark svg{width:min(70vw,52vh,420px);overflow:visible}#mark.on{visibility:visible;opacity:1;animation:mark 4.2s linear both}@keyframes mark{0%{opacity:0;transform:scale(.96)}10%{opacity:1}82%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+@media(orientation:landscape) and (max-height:460px){.proof{font-size:.9375rem;line-height:1.35;gap:.2rem;padding:.4rem .1rem}}
+#hud.lit.cine #say{background:none;color:#1d181c;text-shadow:0 0 10px #fff,0 0 22px #fff}#hud.lit.cine #say:before{display:none}
+@media(max-width:360px){#foot button{padding-inline:.6rem;font-size:.9375rem;white-space:nowrap}}

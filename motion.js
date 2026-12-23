@@ -7,21 +7,20 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), q1 = new T.Quaternion
 const basis = (out, dir, ref) => { Z.copy(ref).addScaledVector(dir, -ref.dot(dir)); if (Z.lengthSq() < 1e-6) Z.set(.01, 0, 1); Z.normalize(); X.crossVectors(dir, Z); return out.setFromRotationMatrix(m4.makeBasis(X, dir, Z)); };
 
 // Joints in metres; the figure faces +z and its left is +x. Order matches the baked skin indices.
-const JO = ['pe', 'wa', 'sp', 'hd', 'lu', 'lf', 'lh', 'ru', 'rf', 'rh', 'lt', 'lc', 'lo', 'rt', 'rc', 'ro'], UP = { wa: 'pe', sp: 'wa', hd: 'sp', lu: 'sp', lf: 'lu', lh: 'lf', ru: 'sp', rf: 'ru', rh: 'rf', lt: 'pe', lc: 'lt', lo: 'lc', rt: 'pe', rc: 'rt', ro: 'rc' };
-const RIG = {
-  man: { pe: [0, 1.0, 0], wa: [0, 1.1, -.01], sp: [0, 1.28, -.02], hd: [0, 1.6, .0], lu: [.165, 1.49, -.01], lf: [.2, 1.185, -.035], lh: [.238, .95, -.013], lt: [.09, .97, 0], lc: [.1, .5, -.01], lo: [.108, .09, -.02] },
-  lady: { pe: [0, 1.03, 0], wa: [0, 1.1, -.01], sp: [0, 1.28, -.02], hd: [0, 1.5, -.02], lu: [.175, 1.476, -.042], lf: [.334, 1.29, -.049], lh: [.517, 1.116, .074], lt: [.09, 1.0, 0], lc: [.1, .53, 0], lo: [.1, .09, 0] },
-};
-for (const r of Object.values(RIG)) for (const k in r) if (k[0] == 'l') r['r' + k[1]] = [-r[k][0], r[k][1], r[k][2]];
-const HANG = .58, HOLD = { d: .42, dx: -.09 };
+const JO = ['pe', 'wa', 'sp', 'hd', 'lu', 'lf', 'lh', 'ru', 'rf', 'rh', 'lt', 'lc', 'lo', 'rt', 'rc', 'ro', 'ls', 'rs'], UP = { ls: 'sp', rs: 'sp', wa: 'pe', sp: 'wa', hd: 'sp', lu: 'sp', lf: 'lu', lh: 'lf', ru: 'sp', rf: 'ru', rh: 'rf', lt: 'pe', lc: 'lt', lo: 'lc', rt: 'pe', rc: 'rt', ro: 'rc' };
+const RIG = {}, PALM = {}; export function setJoints(j, palms) { for (const k in j) RIG[k] = { ...j[k], ls: j[k].lu, rs: j[k].ru }; Object.assign(PALM, palms); } // measured on the bodies themselves
+const HOLD = { d: .42, dx: -.09 };
 // Closed hold, measured from each dancer's own feet: wrist, fingers, palm, elbow direction.
 const GRIP = {
-  man: { l: [[.52, 1.43, .18], [.55, .75, .15], [0, 0, 1], [.2, -.8, -.5]], r: [[-.335, 1.29, .41], [.50, -.05, .86], [.86, 0, -.50], [-1, -.3, -.2]] },
-  lady: { r: [[-.61, 1.44, .175], [-.55, .75, -.15], [0, 0, 1], [-.3, -1, -.3]], l: [[.19, 1.47, .27], [-.05, .12, 1], [0, -1, 0], [1, -.35, -.2]] },
+  man: { l: [[.47, 1.37, .19], [.55, .75, .15], [0, 0, 1], [.2, -.8, -.5]], r: [[-.30, 1.24, .41], [.50, -.05, .86], [.86, 0, -.50], [-1, -.3, -.2]] },
+  lady: { r: [[-.56, 1.38, .17], [-.55, .75, -.15], [0, 0, 1], [-.3, -1, -.3]], l: [[.185, 1.42, .255], [-.05, .12, 1], [0, -1, 0], [1, -.35, -.2]] },
 };
 
 // A knife forced down on somebody an arm's length away: `u` 0 held off above the brow, 1 at the eyes. Wrist, fingers, palm, elbow direction.
 const STABBING = (u, j) => { const p = -.50 - .22 * u, l = Math.hypot(.16, p, .84), b = [.16 / l, p / l, .84 / l], f = [.62, .74, .25], d = f[0] * b[0] + f[1] * b[1] + f[2] * b[2], g = f.map((v, i) => v - d * b[i]); return [[-.13 + .05 * u + j, 1.93 - .09 * u + j, .20 + .14 * u], g, [g[1] * b[2] - g[2] * b[1], g[2] * b[0] - g[0] * b[2], g[0] * b[1] - g[1] * b[0]], [-1, -.35, -.1]]; };
+
+// A knife carried point down beside the thigh (`u` 0) or lifted over the head with its point toward whoever stands in front (1). `w`: the swing of the walk.
+const CARRY = (u, w) => { const k = u * u * (3 - 2 * u), m = (a, b) => a.map((v, i) => v + (b[i] - v) * k), p = m([-.31, 1.00 + .02 * w, .22 + .12 * w], [-.30, 1.84, .05]); p[2] += .12 * Math.sin(PI * k); return [p, m([.12, .16, .97], [.15, .80, .55]), m([1, -.05, -.10], [.95, -.10, -.25]), m([-1, -.6, -.3], [-1, -.1, .55])]; };
 
 // A knife driven into one spot of a body, `l` in the attacker's own space: `u` 1 drawn back, 0 up to the hilt; `c` 1 when crouched over somebody lying down.
 const DRIVE = (l, u, c) => {
@@ -32,9 +31,11 @@ export class Rig {
   constructor(kind) {
     this.o = new T.Group(); this.t = Math.random() * 9; this.lord = kind == 'man'; this.kindOf = kind; const g = RIG[kind], b = this.b = {}; this.rest = {}; this.limbs = {};
     for (const k of JO) { const n = b[k] = new T.Bone(), u = UP[k]; n.position.set(...g[k]); if (u) { n.position.sub(V(...g[u])); b[u].add(n); } }
+    // Between chest and upper arm, a joint that turns half as far: the armpit opens instead of folding.
+    for (const [h, u] of [['ls', 'lu'], ['rs', 'ru']]) b[h].updateMatrix = function () { const q = b[u].quaternion, s = q.w < 0 ? -1 : 1; this.quaternion.set(q.x * s, q.y * s, q.z * s, q.w * s + 1).normalize(); T.Object3D.prototype.updateMatrix.call(this); };
     this.sk = new T.Skeleton(JO.map(k => b[k]), JO.map(k => new T.Matrix4().makeTranslation(...g[k].map(v => -v)))); this.o.add(b.pe); this.ease = 1; this.neckY = g.hd[1]; this.hand = 1; this.hold = 0;
-    for (const k of JO) { const s = k[0] == 'l' ? -1 : 1, arm = /^[lr][ufh]$/.test(k) && !this.lord, h = new T.Quaternion().setFromAxisAngle(V(0, 0, 1), s * HANG), I = new T.Quaternion(), p = arm && k[1] != 'u' ? h : I; this.rest[k] = { p, pi: p.clone().invert(), q: arm && k[1] == 'u' ? h : I }; b[k].quaternion.copy(this.rest[k].q); }
-    for (const [u, l, e, ref] of [['lu', 'lf', 'lh', -1], ['ru', 'rf', 'rh', -1], ['lt', 'lc', 'lo', 1], ['rt', 'rc', 'ro', 1]]) { const a = b[l].position, c = b[e].position, r = V(0, 0, ref), f = c.clone().normalize(), side = u[0] == 'l' ? -1 : 1; this.limbs[u] = { l, e, a: a.length(), c: c.length(), qu: basis(new T.Quaternion(), a.clone().normalize(), r).invert(), ql: basis(new T.Quaternion(), f, r).invert(), qh: basis(new T.Quaternion(), f, this.lord ? V(side, 0, 0) : V(side * .7, -.7, 0)).invert() }; }
+    for (const k of JO) { const s = k[0] == 'l' ? -1 : 1, arm = /^[lr][ufh]$/.test(k), h = new T.Quaternion().setFromAxisAngle(V(0, 0, 1), s * Math.atan2(g.lf[0] - g.lu[0], g.lu[1] - g.lf[1])), I = new T.Quaternion(), p = arm && k[1] != 'u' ? h : I; this.rest[k] = { p, pi: p.clone().invert(), q: arm && k[1] == 'u' ? h : I }; b[k].quaternion.copy(this.rest[k].q); }
+    for (const [u, l, e, ref] of [['lu', 'lf', 'lh', -1], ['ru', 'rf', 'rh', -1], ['lt', 'lc', 'lo', 1], ['rt', 'rc', 'ro', 1]]) { const a = b[l].position, c = b[e].position, r = V(0, 0, ref), f = c.clone().normalize(), palm = V(...PALM[kind][u[0] == 'l' ? 'L' : 'R'].palm); this.limbs[u] = { l, e, a: a.length(), c: c.length(), qu: basis(new T.Quaternion(), a.clone().normalize(), r).invert(), ql: basis(new T.Quaternion(), f, r).invert(), qh: basis(new T.Quaternion(), f, palm).invert() }; }
     this.pe0 = g.pe[1]; this.py = this.pe0; this.px = 0; this.vx = this.vz = this.v = 0; this.s = [0, 0];
   }
   // Ease a joint toward a rotation about the figure's axes: x = forward, y = up, z = its right.
@@ -52,7 +53,7 @@ export class Rig {
   }
   // Feet stay where they were put down; a step begins on the beat, or when the body has moved on without them.
   feet(dt, { drop = .018, rise = 0, beat = null, ahead = null, down = 0 } = {}) {
-    const b = this.b, o = this.o; o.updateWorldMatrix(true, false); const m = o.matrixWorld.elements, x = m[12], z = m[14], a = Math.atan2(m[8], m[10]), sc = Math.hypot(m[4], m[5], m[6]), W = this.lord ? .098 : .075, ca = Math.cos(a), sa = Math.sin(a), home = (i, x, z, a) => { const s = i ? -W : W; return [x + Math.cos(a) * s, z - Math.sin(a) * s, a]; };
+    const b = this.b, o = this.o; o.updateWorldMatrix(true, false); const m = o.matrixWorld.elements, x = m[12], z = m[14], a = Math.atan2(m[8], m[10]), sc = Math.hypot(m[4], m[5], m[6]), W = this.lord ? .108 : .085, g0 = RIG[this.kindOf], an = g0.lo[1], hip = g0.lt[0], ca = Math.cos(a), sa = Math.sin(a), home = (i, x, z, a) => { const s = i ? -W : W; return [x + Math.cos(a) * s, z - Math.sin(a) * s, a]; };
     let P = this.ft; if (!P || Math.hypot(x - this.lx, z - this.lz) > 1.3 || dt <= 0) { P = this.ft = [0, 1].map(i => { const [X, Z, A] = home(i, x, z, a); return { x: X, z: Z, a: A, s: 1, d: .3, p: 0, y: 0 }; }); this.lx = x; this.lz = z; this.vx = this.vz = 0; this.py = this.pe0 - drop; this.bn = null; }
     if (dt > 0) { const k = 1 - Math.exp(-dt * 11); this.vx += (cl((x - this.lx) / dt, -6, 6) - this.vx) * k; this.vz += (cl((z - this.lz) / dt, -6, 6) - this.vz) * k; } this.lx = x; this.lz = z; const v = this.v = Math.hypot(this.vx, this.vz);
     const go = (f, e, d) => { f.s = 0; f.d = d; f.sx = f.x; f.sz = f.z; f.sa = f.a; [f.ex, f.ez, f.ea] = e; };
@@ -66,11 +67,11 @@ export class Rig {
     P.forEach((f, i) => {
       let lift = 0, pt = 0; const bk = (x - f.x) * sa + (z - f.z) * ca;
       if (f.s < 1) { f.s = Math.min(1, f.s + dt / f.d); if (f.s >= 1) this.land?.(i, f.x, o.position.y || m[13], f.z, f.a, v); const k = f.s * f.s * (3 - 2 * f.s); f.x = f.sx + (f.ex - f.sx) * k; f.z = f.sz + (f.ez - f.sz) * k; f.a = f.sa + wrap(f.ea - f.sa) * k; const g = Math.min(1, v / 1.3); lift = (f.on ? .022 : .03 + .05 * g + .05 * ss(v, 2, 4)) * Math.sin(PI * f.s); pt = f.on ? .22 : g * (f.s < .55 ? .55 * (1 - f.s) : -.32 * f.s); lean += i ? 1 : -1; } else pt = Math.max(rise * .34, cl((bk - .10) * 1.9, 0, .7));
-      f.p += (pt - f.p) * Math.min(1, dt * 16); if (dt <= 0) f.p = 0; const dx = (f.x - x) / sc, dz = (f.z - z) / sc, u = Math.max(0, f.p); const l = loc[i].set(dx * ca - dz * sa, .09 + .14 * Math.sin(u) + .05 * Math.max(0, -f.p) + lift, dx * sa + dz * ca + .13 * (1 - Math.cos(u))); this.s[i] = cl(l.z / .38, -1, 1);
+      f.p += (pt - f.p) * Math.min(1, dt * 16); if (dt <= 0) f.p = 0; const dx = (f.x - x) / sc, dz = (f.z - z) / sc, u = Math.max(0, f.p); const l = loc[i].set(dx * ca - dz * sa, an + .14 * Math.sin(u) + .05 * Math.max(0, -f.p) + lift, dx * sa + dz * ca + .13 * (1 - Math.cos(u))); this.s[i] = cl(l.z / .38, -1, 1);
       if (down > 0) l.lerp(tg.set(i ? -.13 : .12, i ? .11 : .09, i ? -.40 : .24), down); // on one knee
-      const h = Math.hypot(l.x - (i ? -.09 : .09), l.z); hard = Math.min(hard, l.y + Math.sqrt(Math.max(.05, L * L * .992 - h * h)));
+      const h = Math.hypot(l.x - (i ? -hip : hip), l.z); hard = Math.min(hard, l.y + Math.sqrt(Math.max(.05, L * L * .992 - h * h)));
     });
-    hard += this.pe0 - (RIG[this.kindOf].lt[1]); hard = Math.max(hard, this.pe0 - drop - .12); const want = Math.min(this.pe0 - drop + rise * .035, hard); // past that the trailing foot leaves the floor, as in a run
+    hard += this.pe0 - g0.lt[1]; hard = Math.max(hard, this.pe0 - drop - .12); const want = Math.min(this.pe0 - drop + rise * .035, hard); // past that the trailing foot leaves the floor, as in a run
     this.py += (want - this.py) * (dt > 0 ? 1 - Math.exp(-dt * 15) : 1); this.py = Math.min(this.py, hard + .012); this.px += (lean * .022 - this.px) * Math.min(1, dt * 7); b.pe.position.set(this.px, this.py, 0);
     P.forEach((f, i) => { const u = i ? 'rt' : 'lt', da = wrap(f.a - a); H.copy(b[u].position).applyQuaternion(b.pe.quaternion).add(b.pe.position); const r = this.limb(u, H, b.pe.quaternion, loc[i], pl.set(Math.sin(da) * .6 + (i ? -.06 : .06), i ? -1.6 * down : 0, 1), 1); q1.setFromEuler(e1.set(f.p + (i ? 1.15 * down : 0), da * (1 - down), 0, 'YXZ')); b[r.e].quaternion.copy(qi.copy(gb).invert().multiply(q1)); });
   }
@@ -105,7 +106,7 @@ export class Rig {
     else if (kind == 'unison') { hang(0); hang(1); hd = [.30, 0, -.05]; wa = [0, wa[1], -.01]; sp = [0, sp[1], .012 * s(t * 1.6)]; }
     else if (kind == 'bow') { this.ease *= .6; if (L) { this.arm(1, .16, .55, 1.75, 1.0); this.arm(0, .20, -.25, .25); wa[2] = -.52; sp[2] = -.34; hd[2] = look != null ? .42 : -.22; } else { leg.drop = .24; this.arm(1, .42, .12, .35); this.arm(0, .42, .12, .35); wa[2] = -.12; sp[2] = -.16; hd[2] = look != null ? .16 : -.32; } }
     else if (kind == 'march') { hang(0); this.arm(0, .16, .10 + sw * fl * .6, 1.0 + .7 * run, .15); wa[2] -= .06; hd[2] = -.02; }
-    else if (kind == 'prowl') { const u = this.up ?? 0; this.ease = 1 - Math.exp(-dt * 12); hang(0); this.set('ru', -.2 - .12 * u, 0, .1 + 2.3 * u + .2 * sw * fl); this.set('rf', 0, .75 * u, .15 + .75 * u); this.set('rh', 0, 0, -.62 * u); wa[2] -= .05; hd = [.12, 0, -.08]; }
+    else if (kind == 'prowl') { const u = this.up ?? 0; this.ease = 1 - Math.exp(-dt * 12); hang(0); held = CARRY(u, sw * fl * (1 - u)); wa[1] += .10 * u; sp[1] += .12 * u; wa[2] -= .05 - .06 * u; hd = [.12, 0, -.08]; }
     else if (kind == 'grab') { const u = this.up ?? 0; this.ease = 1 - Math.exp(-dt * 14); this.arm(1, .02, 1.12 + .03 * s(t * 11), .42, .55); held = STABBING(u, .012 * s(t * 27)); wa[2] = -.10 - .10 * u; hd = [.10 * s(t * 3), .06 * s(t * 2.3), -.10]; }
     else if (kind == 'stab') { // drawn back slowly, driven home fast, always into the body and never past it
       this.ease = 1 - Math.exp(-dt * 16); const u = this.up ?? 1, c = this.crouch || 0; this.arm(1, .30, .75 - .2 * u, .55 + .3 * c, .35); wa = [.03 * sh, .20 * (u - .5), .10 * u - .20 * (1 - u) - c * (.34 + .16 * (1 - u))]; sp = [0, .20 * (u - .5), .08 * u - .16 * (1 - u) - c * (.12 + .12 * (1 - u))]; hd[2] = -.18 - .15 * c; leg.drop = .04 + .04 * (1 - u) + .44 * c; leg.down = c;

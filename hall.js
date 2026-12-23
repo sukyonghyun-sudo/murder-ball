@@ -4,7 +4,8 @@ import { Flock } from './lod.js';
 import * as T from 'three';
 import { mergeGeometries } from './vendor/utils/BufferGeometryUtils.js';
 import { canvas, tex, stroke, scrub, splat, paintMat, rr, pick, R, U } from './paint.js';
-import { head as human, skullGeo } from './flesh.js';
+import { skullGeo } from './flesh.js';
+import { bust } from './people.js';
 
 export const HX = 12, HZ = 21, HY = 14.6, POOL = { x: 4.4, z0: -7, z1: 10 };
 export const columns = [], tables = [], flames = [];
@@ -79,8 +80,11 @@ export function buildHall(S, M) {
   add(merge(colG), mStone); add(merge(capG), mPale);
   // Ossuary: courses of skulls along both aisles, under a blind arcade.
   for (const s of [-1, 1]) for (let r = 0; r < 3; r++) for (let z = -20.6 + (r % 2) * .19; z < 20.7; z += .385) sk.push([s * (HX - .16 - rr(0, .05)), .3 + r * .39, z, -s * 1.57 + rr(-.35, .35), rr(.185, .205)]);
-  { const d = new T.Object3D(), M = [...sk, ...boss.map(b => [b[0], b[1], b[2], 0, b[3], 1.4])].map(l => { d.position.set(l[0], l[1], l[2]); d.rotation.set(l[5] ?? rr(-.2, .1), l[3], rr(-.16, .16), 'YXZ'); d.scale.setScalar(l[4]); d.updateMatrix(); return d.matrix.clone(); });
+  { const d = new T.Object3D(), M = sk.map(l => { d.position.set(l[0], l[1], l[2]); d.rotation.set(rr(-.2, .1), l[3], rr(-.16, .16), 'YXZ'); d.scale.setScalar(l[4]); d.updateMatrix(); return d.matrix.clone(); });
     skulls = new Flock(S, [skullGeo(20, 16), skullGeo(10, 8), skullGeo(9, 7)], [2.6, 9, 99], mSkull, M, m => { const [x, y, z] = [12, 13, 14].map(i => m.elements[i]); return y < 1.6 ? `${x < 0}${Math.floor(z / 3.5)}` : `c${Math.floor(x / 9)},${Math.floor(z / 11)}`; }); }
+  // Where the ribs cross: a carved wreath of leaves round a face that looks straight down.
+  { const L = [lathe([[.001, -.18], [.24, -.16], [.38, -.08], [.46, .02], [.46, .14], [.30, .26]], 18), new T.TorusGeometry(.44, .04, 5, 20).rotateX(Math.PI / 2)], f = []; for (let i = 0; i < 10; i++) L.push(new T.SphereGeometry(1, 7, 5).scale(.10, .05, .17).rotateX(-.35).translate(0, -.12, .36).rotateY(i * .628)); const one = merge(L), sk = skullGeo(14, 11).scale(.20, .235, .21).rotateX(Math.PI / 2).translate(0, -.17, .02);
+    const at = (g, b) => g.clone().scale(b[3] * 1.7, b[3] * 1.7, b[3] * 1.7).translate(b[0], b[1], b[2]); add(merge(boss.map(b => at(one, b))), mStone, 0); add(mergeGeometries(boss.map(b => at(sk, b))), paintMat({ soft: 2, color: '#6f675b', col2: '#2e2822', s: 1.4, streak: .6, fleck: .05, vertexColors: true, rough: .8, relief: .8 }), 0); }
   const trim = [], arc = []; for (const s of [-1, 1]) { trim.push(box(.34, .14, HZ * 2, s * (HX - .14), 1.5, 0), box(.3, .12, HZ * 2, s * (HX - .12), .06, 0), box(.36, .16, HZ * 2, s * (HX - .16), 6.95, 0)); for (let i = 0; i < 36; i++) arc.push(frame(.82, 1.55, .13, .1).rotateY(-s * Math.PI / 2).translate(s * (HX - .02), 1.62, -20.4 + i * 1.166)); }
   add(merge(trim), mStone, 0); add(merge(arc), mPale, 0);
   // Stained glass, lit from outside.
@@ -116,12 +120,12 @@ export function buildHall(S, M) {
   };
   for (const s of [-1, 1]) { mourner(s * 9.7, -18.7, 5.2, 0); mourner(s * 5.0, 19.9, 3.9, Math.PI); }
   // Portraits of those who looked behind the king's mask.
-  const FT = [['lidless', [1, 0, 0], '#1a1210'], ['smile', [0, 1, 0], '#5a5048'], ['sewn', [.9, .1, 0], '#4a2a1c'], ['hollow', [0, 0, 1], '#8a847a'], ['twin', [1, 0, 0], '#120d0c'], ['lidless', [0, .4, .6], '#2a221e'], ['smile', [1, 0, 0], '#8a847a'], ['sewn', [0, 1, 0], '#15100f']];
+  const FT = [2, 18, 1, 13, 17, 5, 0, 14];
   for (let i = 0; i < 8; i++) {
-    const x = i < 4 ? -HX : HX, z = -10.5 + (i % 4) * 7, t = tex(canvas(512, 700, g => { scrub(g, 0, 0, 512, 700, ['#120d10', '#1e1518', '#0a0709', '#261a14'], 260, 90, 24, .6, 1.2); g.save(); g.beginPath(); g.moveTo(170, 520); g.lineTo(342, 520); g.quadraticCurveTo(480, 560, 500, 700); g.lineTo(12, 700); g.quadraticCurveTo(32, 560, 170, 520); g.clip(); scrub(g, 0, 480, 512, 220, ['#1a0508', '#330810', '#0c0406'], 90, 80, 16, 1.4, .5); g.restore(); for (let q = 0; q < 26; q++) stroke(g, 256 + rr(-85, 85), 520, 1.57 + rr(-.9, .9), 60, 10, pick(['#b8ae9c', '#7a7268']), .8); splat(g, 512, 700, 60); }));
+    const x = i < 4 ? -HX : HX, z = -10.5 + (i % 4) * 7, t = tex(canvas(512, 700, g => { scrub(g, 0, 0, 512, 700, ['#120d10', '#1e1518', '#0a0709', '#261a14'], 260, 90, 24, .6, 1.2); splat(g, 512, 700, 60); }));
     const gr = new T.Group(); gr.position.set(x + (i < 4 ? .14 : -.14), 5.0, z); gr.rotation.set(0, i < 4 ? Math.PI / 2 : -Math.PI / 2, 0); gr.rotateX(.05); gr.rotateZ(rr(-.03, .03));
     const pm = new T.Mesh(pane(2.0, 3.1).translate(0, -1.45, 0), paintMat({ map: t, s: .8, streak: .3, fleck: 0, rough: .35, relief: 1.5 })); pm.position.z = .08; gr.add(pm);
-    { const h = new T.Group(), [k, mix, hair] = FT[i], f = human({ kind: k, mix, hair, tone: [5, 3, 4, 5][i % 4], hairN: 60, fall: .8 }); f.scale.set(.47, .47, .2); h.add(f); h.position.set(0, .3, .1); gr.add(h); portraits.push({ gr, h, f, e: 0 }); }
+    { const h = new T.Group(), f = bust(FT[i], { tint: [.62, .50, .38], sat: .55, socket: 1.2, neck: 2.2, dress: FT[i] > 12 ? { gown: '#2a1a16', dark: '#0c0605', second: '#1c100e', lace: '#6a5c44', ribbon: '#0a0605' } : { coat: ['#1c1512', '#0a0706'], tie: [.30, .25, .17], vest: [.06, .045, .03], order: [0, 1, 2, 3][i % 4] } }); f.scale.set(.47, .47, .2); h.add(f); h.position.set(0, .3, .1); gr.add(h); portraits.push({ gr, h, f, e: 0 }); }
     const F = [frame(2.0, 3.1, .17, .2).translate(0, -1.45, 0), box(2.7, .16, .34, 0, -1.55, .12), spike(.12, .7, 0, 1.9, .12, 4)]; for (const s of [-1, 1]) F.push(box(.16, 3, .24, s * 1.24, -.1, .1), spike(.13, .8, s * 1.24, 1.4, .1, 4)); const fr = new T.Mesh(merge(F), mGold); gr.add(fr); S.add(gr);
   }
   // The west door, shut and nailed.
@@ -156,9 +160,10 @@ export function buildHall(S, M) {
   const FZ = 3.4; columns.push([0, FZ, 1.15]); { const L = [lathe([[1.2, -1.5], [1.2, -.1], [1.12, 0], [1.12, .5], [1.25, .6], [1.25, .72], [1.05, .72], [1.0, .5], [.4, .5], [.36, 1.7], [.75, 1.95], [.78, 2.05], [.62, 2.05], [.24, 1.9], [.22, 2.7], [.4, 2.8], [.4, 2.9], [.26, 2.92], [.001, 4.7]], 8)]; const hs = []; for (let i = 0; i < 8; i++) { const a = i * .7854 + .39, c = Math.cos(a), s = Math.sin(a); L.push(spike(.1, .75, c * 1.2, .7, s * 1.2, 4), spike(.07, .6, c * .36, 2.85, s * .36, 4), new T.CylinderGeometry(.07, .07, 1.3, 6).translate(c * .3, 1.1, s * .3)); hs.push(skullGeo(20, 14).scale(.15, .18, .16).rotateY(1.57 - i * .7854).translate(Math.cos(i * .7854) * .68, 1.86, Math.sin(i * .7854) * .68)); }
     add(merge(L).translate(0, 0, FZ), mStone); add(mergeGeometries(hs).translate(0, 0, FZ), mSkull); }
   // Black water that remembers every body.
-  const wm = paintMat({ color: '#ffffff', s: .2, streak: 0, fleck: 0, relief: 0, rough: .06, body: `{vec2 p=vW.xz;float r=length(p-vec2(0.,3.4)),g=texture2D(uBr,p*.07+uT*.004).g,bb=smoothstep(.0,.35,.28+uBlood*1.2-g*.7+.8*exp(-r*.40));diffuseColor.rgb=mix(vec3(.004,.005,.008),vec3(.050,.0008,.002),bb);
-    hgt=.0035*exp(-r*.22)*sin(r*9.-uT*6.)+.0016*sin(p.x*7.+uT*1.1+2.*sin(p.y*3.1))+.0014*sin(p.y*8.3-uT*.9+2.*sin(p.x*2.7));oR=mix(.05,.10,bb);}` }); add(new T.PlaneGeometry(P.x * 2, zl, 2, 2).rotateX(-Math.PI / 2).translate(0, -.12, zc), wm, 0);
-  const fallM = paintMat({ color: '#5a0208', s: 1, streak: 0, fleck: 0, relief: 0, rough: .08, side: T.DoubleSide, vhead: 'varying vec2 fQ;', vert: 'fQ=uv;', head: 'varying vec2 fQ;', body: '{float a=texture2D(uBr,vec2(fQ.y*.5+uT*.55,fQ.x*3.+.2)).r,b=texture2D(uBr,vec2(fQ.y*.25+uT*.35,fQ.x*5.)).r,k=a*.6+b*.6;if(k<.60)discard;diffuseColor.rgb=vec3(.16,.002,.006)*(.4+.6*k);hgt=.012*k;}' });
+  const wm = paintMat({ color: '#ffffff', s: .2, streak: 0, fleck: 0, relief: 0, rough: .06, cap: .12, uni: mu, head: MIRROR.head, body: `{vec2 p=vW.xz,q=p-vec2(0.,3.4);float r=length(q),g=texture2D(uBr,p*.07+uT*.004).g,bb=smoothstep(.0,.35,.28+uBlood*1.2-g*.7+.8*exp(-r*.40)),s1=p.x*7.+uT*1.1+2.*sin(p.y*3.1),s2=p.y*8.3-uT*.9+2.*sin(p.x*2.7),fo=1./(1.+.02*dot(vW-cameraPosition,vW-cameraPosition));diffuseColor.rgb=mix(vec3(.004,.005,.008),vec3(.050,.0008,.002),bb);
+    hgt=.0035*exp(-r*.22)*sin(r*9.-uT*6.)+.0016*sin(s1)+.0014*sin(s2);vec2 wv=(.04*exp(-r*.22)*cos(r*9.-uT*6.)*q/max(r,.1)+.014*vec2(cos(s1),cos(s2)))*fo;oR=mix(.05,.10,bb);` + MIRROR.water + '}' }); add(new T.PlaneGeometry(P.x * 2, zl, 2, 2).rotateX(-Math.PI / 2).translate(0, -.12, zc), wm, 0);
+  // It comes over the lip as a sheet and tears into ropes on the way down.
+  const fallM = paintMat({ color: '#5a0208', s: 1, streak: 0, fleck: 0, relief: 0, rough: .2, cap: .12, side: T.DoubleSide, alphaToCoverage: true, alphaTest: .5, vhead: 'varying vec2 fQ;', vert: 'fQ=uv;', head: 'varying vec2 fQ;float fl(vec2 q){vec2 z=vec2(textureSize(uBr,2)),f;q=q*z+.5;f=fract(q);f=f*f*(3.-2.*f);return textureLod(uBr,(floor(q)+f-.5)/z,2.).r;}', body: '{float y=fQ.y,k=.62*fl(vec2(y*.20+uT*.34,fQ.x*2.+.2))+.58*fl(vec2(y*.09+uT*.24,fQ.x*5.+.6));float e=.50+.13*(1.-y);diffuseColor.a=.5+(k-e)*5.;float th=smoothstep(e,e+.22,k);diffuseColor.rgb=mix(vec3(.10,.001,.004),vec3(.030,.0004,.002),th);hgt=.008*th;}' });
   S.add(new T.Mesh(merge([lathe([[.98, .7], [.93, 1.3], [.84, 1.8], [.76, 2.04]], 40), lathe([[1.42, -.14], [1.38, .3], [1.31, .55], [1.24, .7]], 48)]).translate(0, 0, FZ), fallM));
   // Dais, throne of swords, and the king.
   const dG = [], dT = []; for (let i = 0; i < 4; i++) { dG.push(box(13 - i * .9, .25, 6.6 - i * .75, 0, .125 + i * .25, -HZ + 3.3 - i * .375)); dT.push(box(13.06 - i * .9, .05, 6.66 - i * .75, 0, .235 + i * .25, -HZ + 3.3 - i * .375)); }
@@ -168,8 +173,8 @@ export function buildHall(S, M) {
     float hY=vO.y/3670.+.5;if(hY>.792&&abs(vO.x-60.)<330.&&vO.z<-300.)discard;float fo=smoothstep(.47,.50,hY+.04*(b2.g-.5));vec3 kc=mix(mix(vec3(.10,.004,.010),vec3(.12,.006,.012),smoothstep(.5,.66,b2.g)),vec3(.012,.010,.016),fo);float br=smoothstep(.35,.7,sin(hY*230.+b2.r*2.))*fo*smoothstep(330.,270.,abs(vO.x));kc=mix(kc,vec3(.42,.36,.27),max(br,smoothstep(.76,.78,hY)*step(abs(vO.x),420.)*step(hY,.82)));kc=mix(kc,vec3(.27,.22,.17)*(.35+.9*b2.r),smoothstep(505.,545.,abs(vO.x))*fo);kc=mix(vec3(.02,.018,.02),kc,smoothstep(.13,.15,hY));diffuseColor.rgb=kc;` }); } });
   const KH = 6.6, body = norm(kg, KH); king.add(body);
   const head = new T.Group(); head.position.set(.13, KH * .862, -1.04); head.scale.setScalar(.52); king.add(head); // on the statue's own neck, an eighth of a standing man
-  const km = human({ kind: 'smile', mix: [0, .25, .75], tone: 5, scalp: '#8d877c', hair: '#8d877c', hairN: 110, fall: 1.1, gaunt: 1.3, long: .16, iris: 2, neck: -1.75 }); km.scale.setScalar(.80); head.add(km);
-  { const g = new T.RingGeometry(.34, .74, 132, 3).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(x, z); p.setY(i, .06 * Math.sin(a * 33) * T.MathUtils.smoothstep(r, .34, .7) - .22 * (r - .34)); } g.computeVertexNormals(); const o = new T.Mesh(g, paintMat({ color: '#b8ac96', col2: '#5a2a20', s: 2, streak: .4, fleck: .03, side: T.DoubleSide })); o.position.set(0, -1.16, -.02); o.rotation.x = .10; o.castShadow = true; head.add(o); }
+  const km = bust(10, { tint: [.86, .84, .76], sat: .28, socket: 1.25, iris: '#b9c4c4', neck: 1.75, color: '#8d877c', hair: [[2, null, 1.02]] }); km.scale.setScalar(.80); head.add(km);
+  { const g = new T.RingGeometry(.44, 1.06, 160, 4).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(x, z); p.setY(i, .085 * Math.sin(a * 36) * T.MathUtils.smoothstep(r, .44, .95) - .34 * (r - .44)); } g.computeVertexNormals(); const o = new T.Mesh(g, paintMat({ color: '#b8ac96', col2: '#5a2a20', s: 2, streak: .4, fleck: .03, side: T.DoubleSide })); o.position.set(0, -1.12, -.10); o.rotation.x = .22; o.castShadow = true; head.add(o); }
   // A plain old crown, a size too small.
   const cr = [new T.CylinderGeometry(.70, .66, .20, 32, 1, true).scale(1, 1, 1.12)]; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; cr.push(new T.ConeGeometry(.085, i % 2 ? .2 : .34, 4).translate(0, .1 + (i % 2 ? .1 : .17), .70 + .08 * Math.abs(Math.cos(a))).rotateY(a), new T.SphereGeometry(.045, 7, 5).translate(0, 0, .70 + .08 * Math.abs(Math.cos(a))).rotateY(a)); }
   const crown = new T.Mesh(merge(cr), paintMat({ color: '#c09038', col2: '#3a1c08', s: 1.6, streak: .5, fleck: .03, rough: .3, metal: 1, side: T.DoubleSide })); crown.position.set(.03, .62, -.10); crown.rotation.set(-.10, 0, -.07); crown.castShadow = true; head.add(crown);
